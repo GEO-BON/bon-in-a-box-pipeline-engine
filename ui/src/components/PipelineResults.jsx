@@ -40,8 +40,7 @@ export function PipelineResults({
   isPipeline,
   displayTimeStamp,
 }) {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.resolvedLanguage;
+  const { t } = useTranslation();
   const [activeRenderer, setActiveRenderer] = useState({});
   const [pipelineOutputResults, setPipelineOutputResults] = useState({});
 
@@ -198,7 +197,8 @@ export function DelayedResult({
   setPipelineOutputResults,
   displayTimeStamp,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.resolvedLanguage;
   const [inputData, setInputData] = useState(null);
   const [outputData, setOutputData] = useState(null);
   const [scriptMetadata, setScriptMetadata] = useState(null);
