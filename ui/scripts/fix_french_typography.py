@@ -5,15 +5,19 @@ Run from the ui/ directory, for example:
 
     python3 scripts/fix_french_typography.py src/locales/fr/translation.json
     python3 scripts/fix_french_typography.py --check ../path/to/french.md
+    python3 scripts/fix_french_typography.py --check ../pipeline-repo/pipelines/.fr
 
-The file is edited in place unless --check is provided. With --check, the exit
-status is 1 if changes are needed and 0 otherwise; errors return 2.
+Directories are searched recursively for .json, .md, and .markdown files;
+symlinks are skipped. Files are edited in place unless --check is provided.
+With --check, the exit status is 1 if changes are needed and 0 otherwise;
+errors return 2.
 JSON keys and common Markdown code, links and placeholders are preserved.
 The fixes are heuristic: review the diff, particularly for technical content.
 """
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -37,6 +41,7 @@ PROTECTED = re.compile(
 )
 JSON_STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 FENCE = re.compile(r"^(?: {0,3}> ?)*(?: {0,3}[-+*] )? {0,3}(`{3,}|~{3,})")
+SUPPORTED_SUFFIXES = (".json", ".md", ".markdown")
 
 
 def fix_prose(text):
@@ -119,33 +124,57 @@ def fix_markdown(source):
     return "".join(result)
 
 
+def process_file(path, check):
+    try:
+        with path.open("r", encoding="utf-8", newline="") as stream:
+            source = stream.read()
+        result = fix_json(source) if path.suffix.lower() == ".json" else fix_markdown(source)
+        if result == source:
+            print(f"No changes: {path}")
+            return 0
+        if check:
+            print(f"Changes needed: {path}")
+            return 1
+        with path.open("w", encoding="utf-8", newline="") as stream:
+            stream.write(result)
+        print(f"Updated: {path}")
+        return 0
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        print(f"{path}: {error}", file=sys.stderr)
+        return 2
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("file", type=Path, help="French .json, .md, or .markdown file")
+    parser.add_argument("file", type=Path, help="French file or directory to search recursively")
     parser.add_argument("--check", action="store_true", help="report changes without writing")
     args = parser.parse_args()
-    suffix = args.file.suffix.lower()
-    if suffix not in (".json", ".md", ".markdown"):
-        parser.error("expected a .json, .md, or .markdown file")
-    try:
-        with args.file.open("r", encoding="utf-8", newline="") as stream:
-            source = stream.read()
-        result = fix_json(source) if suffix == ".json" else fix_markdown(source)
-        if result == source:
-            print(f"No changes: {args.file}")
-            return 0
-        if args.check:
-            print(f"Changes needed: {args.file}")
-            return 1
-        with args.file.open("w", encoding="utf-8", newline="") as stream:
-            stream.write(result)
-        print(f"Updated: {args.file}")
-        return 0
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        print(f"{args.file}: {error}", file=sys.stderr)
-        return 2
+    if not args.file.is_dir():
+        if args.file.suffix.lower() not in SUPPORTED_SUFFIXES:
+            parser.error("expected a directory or a .json, .md, or .markdown file")
+        return process_file(args.file, args.check)
+
+    status = 0
+    found = False
+
+    def report_walk_error(error):
+        nonlocal status
+        print(error, file=sys.stderr)
+        status = 2
+
+    for directory, subdirectories, files in os.walk(args.file, onerror=report_walk_error):
+        subdirectories.sort()
+        for name in sorted(files):
+            path = Path(directory) / name
+            if path.suffix.lower() not in SUPPORTED_SUFFIXES or path.is_symlink():
+                continue
+            found = True
+            status = max(status, process_file(path, args.check))
+    if not found and status == 0:
+        print(f"No supported files: {args.file}")
+    return status
 
 
 if __name__ == "__main__":

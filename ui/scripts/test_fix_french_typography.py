@@ -81,6 +81,54 @@ class TypographyTests(unittest.TestCase):
             self.assertEqual(invalid.returncode, 2)
             self.assertEqual(path.read_text(encoding="utf-8"), '{"message": ')
 
+    def test_cli_directory_recurses_and_checks_without_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / ".fr"
+            nested = root / "nested"
+            nested.mkdir(parents=True)
+            json_path = root / "translation.json"
+            markdown_path = nested / "guide.MD"
+            ignored = nested / "notes.txt"
+            json_path.write_text('{"message": "Salut !"}\n', encoding="utf-8")
+            markdown_path.write_text("L'ami !\n", encoding="utf-8")
+            ignored.write_text("L'ami !\n", encoding="utf-8")
+
+            check = subprocess.run([sys.executable, SCRIPT, "--check", root], capture_output=True)
+            self.assertEqual(check.returncode, 1)
+            self.assertEqual(json_path.read_text(encoding="utf-8"), '{"message": "Salut !"}\n')
+            self.assertEqual(markdown_path.read_text(encoding="utf-8"), "L'ami !\n")
+            write = subprocess.run([sys.executable, SCRIPT, root], capture_output=True)
+            self.assertEqual(write.returncode, 0, write.stderr.decode())
+            self.assertEqual(json.loads(json_path.read_text(encoding="utf-8"))["message"], "Salut\u202f!")
+            self.assertEqual(markdown_path.read_text(encoding="utf-8"), "L’ami\u202f!\n")
+            self.assertEqual(ignored.read_text(encoding="utf-8"), "L'ami !\n")
+            self.assertEqual(subprocess.run([sys.executable, SCRIPT, "--check", root], capture_output=True).returncode, 0)
+
+    def test_cli_directory_reports_errors_and_continues(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            invalid = root / "invalid.json"
+            valid = root / "valid.md"
+            invalid.write_text('{"message": ', encoding="utf-8")
+            valid.write_text("Salut !\n", encoding="utf-8")
+            result = subprocess.run([sys.executable, SCRIPT, root], capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(b"invalid.json", result.stderr)
+            self.assertEqual(valid.read_text(encoding="utf-8"), "Salut\u202f!\n")
+            self.assertEqual(invalid.read_text(encoding="utf-8"), '{"message": ')
+
+    def test_cli_directory_skips_symlinks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "fr"
+            root.mkdir()
+            outside = Path(directory) / "outside.md"
+            outside.write_text("Salut !\n", encoding="utf-8")
+            (root / "link.md").symlink_to(outside)
+            (root / "linked-directory").symlink_to(outside.parent, target_is_directory=True)
+            result = subprocess.run([sys.executable, SCRIPT, root], capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr.decode())
+            self.assertEqual(outside.read_text(encoding="utf-8"), "Salut !\n")
+
 
 if __name__ == "__main__":
     unittest.main()
