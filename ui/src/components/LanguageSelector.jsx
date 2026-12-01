@@ -1,14 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import ArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import ArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import { changePreference, getPreference } from "../i18n";
 import { DEFAULT_LANGUAGE, LANGUAGES, isSupportedLanguage } from "../languages";
 import languageIcon from "../img/fa-language.svg";
-
-function LanguageIcon() {
-  return <img className="language-icon" src={languageIcon} alt="" aria-hidden="true" />;
-}
 
 export default function LanguageSelector() {
   const { t, i18n } = useTranslation();
@@ -16,9 +10,19 @@ export default function LanguageSelector() {
   const [storageError, setStorageError] = useState(initial.error);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef(null);
+  const containerRef = useRef(null);
 
   const currentLanguageCode = isSupportedLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LANGUAGE;
-  const currentLanguageDef = LANGUAGES.find(({ code }) => code === currentLanguageCode);
+
+  // Close when clicking elsewhere on the page.
+  useEffect(() => {
+    if (!open) return;
+    const onMouseDown = (event) => {
+      if (!containerRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    return () => document.removeEventListener("mousedown", onMouseDown);
+  }, [open]);
 
   const choose = (value) => {
     const result = changePreference(value);
@@ -32,7 +36,7 @@ export default function LanguageSelector() {
     const index = items.indexOf(document.activeElement);
     if (event.key === "ArrowDown") items[(index + 1) % items.length].focus();
     else if (event.key === "ArrowUp") items[(index - 1 + items.length) % items.length].focus();
-    else if (event.key === "Escape") {
+    else if (event.key === "Escape" || event.key === "Tab") {
       event.stopPropagation();
       setOpen(false);
       buttonRef.current?.focus();
@@ -41,21 +45,23 @@ export default function LanguageSelector() {
   };
 
   return (
-    <>
+    <div className="language-selector" ref={containerRef}>
       <button
         ref={buttonRef}
         type="button"
-        className="navbar-profile-popup-option language-button"
+        className="language-button"
         aria-label={t("language.label")}
+        title={t("language.label")}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        <LanguageIcon />
-        {currentLanguageDef.label}
-        {open
-          ? <ArrowUpIcon className="language-expand-icon" aria-hidden="true" />
-          : <ArrowDownIcon className="language-expand-icon" aria-hidden="true" />}
+        {/* Masked so the icon takes the text colour of the nav bar. */}
+        <span
+          className="language-icon"
+          style={{ maskImage: `url("${languageIcon}")`, WebkitMaskImage: `url("${languageIcon}")` }}
+          aria-hidden="true"
+        />
       </button>
 
       {open && (
@@ -91,6 +97,6 @@ export default function LanguageSelector() {
           {t("language.storageError")}
         </span>
       )}
-    </>
+    </div>
   );
 }

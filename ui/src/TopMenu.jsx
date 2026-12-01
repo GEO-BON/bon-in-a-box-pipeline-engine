@@ -218,6 +218,8 @@ function TopMenu() {
               {userInfo && <p className="navigation-bar-profile">{userInfo.name}</p>}
             </button>
 
+            <LanguageSelector />
+
             {shouldRender && (
               <Box
                 id="user-menu"
@@ -232,8 +234,6 @@ function TopMenu() {
                                 <img src={IconDashboard} className='navbar-profile-popup-icon'></img>
                                 User space
                             </NavLink> */}
-
-                <LanguageSelector />
 
                 {!disableMyFiles && (
                   <NavLink
