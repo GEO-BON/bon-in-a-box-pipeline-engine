@@ -49,49 +49,64 @@
     cursor: pointer;
 }
 
+.language-selector {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
 .language-button {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 2px 8px 2px 2px;
+    justify-content: center;
+    padding: 6px;
     border: 0;
-    border-radius: 20px;
+    border-radius: 50%;
     background: transparent;
-    color: inherit;
-    font: inherit;
+    color: var(--grey);
     cursor: pointer;
-    font-weight: 500;
+    transition: all ease-in-out 0.3s;
 }
 
 .language-button:hover,
 .language-button[aria-expanded="true"] {
-    background-color: #E3E3E2;
+    background-color: var(--medium-green-50);
 }
 
 .language-icon {
-    flex: none;
-    width: 22px;
-    height: 22px;
-}
-
-.language-expand-icon {
-    margin-left: auto;
+    display: block;
+    width: 24px;
+    height: 24px;
+    background-color: currentColor;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
 }
 
 .language-list {
-    margin: 4px 0 0;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1000;
+    min-width: 140px;
+    margin: 0;
     padding: 4px;
     list-style: none;
-    background: #fff;
+    background: var(--grey);
+    color: var(--dark-blue);
+    font-size: 15px;
+    font-weight: 500;
     border-radius: 8px;
-    box-shadow: 0 0 0 1px #00000026;
+    box-shadow: 0 0 4px #00000040;
 }
 
 .language-option {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
+    padding: 10px 16px;
     border-radius: 6px;
     cursor: pointer;
 }
@@ -104,11 +119,17 @@
 
 .language-option[aria-selected="true"] {
     font-weight: 700;
+    color: var(--dark-green);
 }
 
 .language-storage-error {
-    display: block;
-    margin-top: 4px;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 220px;
+    padding: 8px;
+    background: var(--grey);
+    border-radius: 8px;
     color: #8b0000;
     font-size: 13px;
 }

@@ -88,7 +88,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-export default function PipelineEditor(props) {
+export default function PipelineEditor() {
   const { t, i18n } = useTranslation();
   const reactFlowWrapper = useRef(null);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -1152,6 +1152,12 @@ export default function PipelineEditor(props) {
       {!savePipelineToServer && (
         <Alert severity="warning" sx={{ width: '250px', marginBottom: '10px', padding: '2px 15px', borderRadius: '10px' }}>
           {t("editor.readOnly")}
+        </Alert>
+      )}
+      {i18n.resolvedLanguage !== "en" && savePipelineToServer && (
+        // Pipeline content is always loaded and saved in English, even when the interface is translated.
+        <Alert severity="info" sx={{ width: 'fit-content', marginBottom: '10px', padding: '2px 15px', borderRadius: '10px' }}>
+          {t("editor.englishOnly")}
         </Alert>
       )}
       <div className="narrowWarning">

@@ -144,16 +144,20 @@ language, create both `src/locales/<code>/translation.json` and
 (`src/locales/fr.typography.test.js`). 
 We could add similar tests for other languages.
 
-To fix common French typography issues in a JSON or Markdown file, run from `ui/`:
+To fix common French typography issues in a JSON or Markdown file or directory, run from `ui/`:
 
 ```sh
 python3 scripts/fix_french_typography.py src/locales/fr/translation.json
 python3 scripts/fix_french_typography.py src/locales/fr/file-manager.json
 python3 scripts/fix_french_typography.py ../path/to/french.md
+python3 scripts/fix_french_typography.py --check ../pipeline-repo/pipelines/.fr
 ```
 
-The command edits the file in place; add `--check` to report whether changes
-are needed without writing. JSON keys are left unchanged. Markdown code blocks,
+Directories are searched recursively for `.json`, `.md`, and `.markdown` files,
+including caches; symlinks are skipped. The command edits files in place; add
+`--check` to report whether changes are needed without writing. In check mode,
+the exit status is 1 if any file needs changes; errors return 2. JSON keys are
+left unchanged. Markdown code blocks,
 inline code, link destinations, and common placeholders are protected. The
 fixer is heuristic, not a Markdown parser or a linguistic review: inspect the
 diff, especially for unusual markup, technical identifiers, or literal quotes.
