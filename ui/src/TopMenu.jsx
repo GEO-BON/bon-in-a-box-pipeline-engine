@@ -218,7 +218,6 @@ function TopMenu() {
             >
               <img className="navigation-bar-avatar" src={Avatar} alt="" />
               {userInfo && <p className="navigation-bar-profile">{userInfo.name}</p>}
-              {<p className="navigation-bar-profile">Guillaume Larocque</p>}
             </button>
 
             <LanguageSelector />
