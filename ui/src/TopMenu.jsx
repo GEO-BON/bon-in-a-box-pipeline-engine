@@ -154,7 +154,7 @@ function TopMenu() {
               }}
               open={Boolean(anchorElNav)}
               onClose={handleCloseNavMenu}
-              sx={{ padding: 20 }}
+              sx={{ padding: 20, gap: { xs: "10px", lg: "20px" }, flexGrow:0 }}
             >
               {pages.map((page) => (
                 <MenuItem
@@ -200,9 +200,11 @@ function TopMenu() {
           <Box
             sx={{
               flexGrow: 0,
+              flexShrink: 0,
               display: "flex",
-              alignContent: "center",
-              flexWrap: "wrap",
+              alignItems: "center",
+              flexWrap: "nowrap",
+              marginLeft: "auto",
             }}
           >
             <button
@@ -216,6 +218,7 @@ function TopMenu() {
             >
               <img className="navigation-bar-avatar" src={Avatar} alt="" />
               {userInfo && <p className="navigation-bar-profile">{userInfo.name}</p>}
+              {<p className="navigation-bar-profile">Guillaume Larocque</p>}
             </button>
 
             <LanguageSelector />
