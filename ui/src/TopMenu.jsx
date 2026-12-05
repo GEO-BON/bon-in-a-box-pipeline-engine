@@ -217,7 +217,6 @@ function TopMenu() {
               aria-controls={shouldRender ? "user-menu" : undefined}
             >
               <img className="navigation-bar-avatar" src={Avatar} alt="" />
-              {userInfo && <p className="navigation-bar-profile">{userInfo.name}</p>}
             </button>
 
             <LanguageSelector />
