@@ -62,7 +62,11 @@ value class DataSize(val bytes: Long) : Comparable<DataSize> {
     fun toString(decimals: Int = -1): String =
         toString(DataSizeUnitSystem.BINARY, decimals)
 
-    fun toString(unitSystem: DataSizeUnitSystem, decimals: Int = -1): String {
+    fun toString(
+        unitSystem: DataSizeUnitSystem = DataSizeUnitSystem.BINARY,
+        decimals: Int = -1,
+        space: String = " "
+    ): String {
         val units = unitSystem.units
         if (bytes < units.first().first) return "$bytes B"
 
@@ -74,7 +78,7 @@ value class DataSize(val bytes: Long) : Comparable<DataSize> {
             value = round(value * factor) / factor
         }
 
-        return "${format(value)} $unit"
+        return "${format(value)}$space$unit"
     }
 
     /**

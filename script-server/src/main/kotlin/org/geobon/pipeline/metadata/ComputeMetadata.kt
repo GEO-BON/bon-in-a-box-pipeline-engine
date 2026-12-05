@@ -30,7 +30,8 @@ data class ComputeMetadata(
             if (memParsed >= memMaxParsed) return null
 
             val bumpedBytes = (memParsed * factor).coerceAtMost(memMaxParsed)
-            copy(mem = bumpedBytes.toString())
+            // For correct parsing by K8s, add no space between value and unit
+            copy(mem = bumpedBytes.toString(space=""))
         }
     }
 
