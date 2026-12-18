@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-887c0eefb0bd987f213c44d7542ba662.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-07ee1b92700f6dbf004809382c8beaef.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -234,7 +234,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Before adding a UDP to BON in a Box, identify:</p>
 <ul>
 <li>the <strong>UDP/process ID</strong>;</li>
-<li>the <strong>URL of the UDP process definition</strong>;</li>
+<li>the <strong>URL of the APEx catalogue record</strong></li>
 <li>the required <strong>input parameters</strong>;</li>
 <li>the expected <strong>output</strong>; and</li>
 <li>the openEO backend where the process can be executed.</li>
@@ -265,17 +265,24 @@ ul.task-list li input[type="checkbox"] {
 <pre class="{#YAML}"><code>CDSE:
   LAI.udp:
     name: Leaf Area Index
-    url: https://raw.githubusercontent.com/ESA-APEx/apex_algorithms/184bd41069defabd328348f54232d6ae362775fc/algorithm_catalog/obsgession/udp_obsgession_w23_lai/openeo_udp/udp_obsgession_w23_lai.json</code></pre>
+    url:  https://raw.githubusercontent.com/ESA-APEx/apex_algorithms/main/algorithm_catalog/obsgession/udp_obsgession_w23_lai/records/udp_obsgession_w23_lai.json</code></pre>
 <p>The entry identifies the UDP and where its process definition can be found on the APEx catalogue.</p>
 <p>In this example:</p>
 <ul>
 <li><code>CDSE</code> identifies the openEO backend;</li>
 <li><code>LAI.udp</code> is the identifier used for the UDP within BON in a Box;</li>
 <li><code>name</code> provides a human-readable name for the process; and</li>
-<li><code>url</code> provides the location of the UDP process definition.</li>
+<li><code>url</code> provides the record URL where the UDP process definition can be found.</li>
 </ul>
+<p><strong>** Finding the catalog record URL</strong></p>
+<p>The <code>url</code> in <code>externalScripts.yaml</code> must point to the <strong>APEx catalog record JSON</strong>, not directly to the UDP process definition.</p>
+<ol type="1">
+<li><p>Find the algorithm in the <a href="https://algorithm-catalogue.apex.esa.int/?types=openEO">APEx Algorithm Catalogue</a>.</p></li>
+<li><p>Locate its UDP process-definition link, then find the corresponding algorithm folder in the <a href="https://github.com/ESA-APEx/apex_algorithms/tree/main/algorithm_catalog">APEx algorithms repository</a>.</p></li>
+<li><p>Open the algorithm’s <code>records</code> folder and select its JSON record. Check that its <code>links</code> include an openEO process definition.</p></li>
+<li><p>Select <strong>Raw</strong> and copy the resulting URL into <code>externalScripts.yaml</code>.</p></li>
+</ol>
 <p>The UDP definition is then used to determine which parameters are required by the process.</p>
-<p>If you want to add a new UDP, you can add it to the <code>externalScripts.yaml</code> file. The process definition URL can be found in the <a href="https://algorithm-catalogue.apex.esa.int/?types=openEO">APEx Algorithm Catalogue</a>.</p>
 <p><strong>NOTE:</strong> Adding new UDPs is still a beta function. It is made to be robust to multiple additions, however if you encounter any issues, please contact the BON in a Box team.</p>
 </section>
 <section id="add-your-openeo-credentials" class="level3">
@@ -285,7 +292,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Add your CDSE client credentials to the BON in a Box <code>runner.env</code> file:</p>
 <pre><code>CDSE_CLIENT_ID=your_client_id
 CDSE_CLIENT_SECRET=your_client_secret</code></pre>
-<p>You can obtain these credentials by registering for a CDSE account at <a href="https://dataspace.copernicus.eu/">https://dataspace.copernicus.eu/</a>. After logging in, navigate to the <strong>Sentinel Hub</strong> listed under <strong>Dashboards</strong>. From there, go to <strong>Settings</strong> and create a new OAuth client ID and client secret.</p>
+<p>You can obtain these credentials by registering for a CDSE account at <a href="https://dataspace.copernicus.eu/" class="uri">https://dataspace.copernicus.eu/</a>. After logging in, navigate to the <strong>Sentinel Hub</strong> listed under <strong>Dashboards</strong>. From there, go to <strong>Settings</strong> and create a new OAuth client ID and client secret.</p>
 <p>The openEO wrapper retrieves these credentials from the environment when the process is run.</p>
 </section>
 <section id="adding-the-udp-to-your-pipeline" class="level3">
@@ -343,7 +350,7 @@ CDSE_CLIENT_SECRET=your_client_secret</code></pre>
 <h2 class="anchored" data-anchor-id="additional-resources">Additional resources</h2>
 <ul>
 <li><p><a href="https://openeo.org/documentation/">openEO documentation</a></p></li>
-<li><p><a href="https://algorithm-catalogue.apex.esa.int/?types=openEO">APEx Algorithm Catalogue</a></p></li>
+<li><p><a href="https://algorithm-catalogue.apex.esa.int/?types=openEO">APEx Algorithm Catague</a></p></li>
 </ul>
 
 
