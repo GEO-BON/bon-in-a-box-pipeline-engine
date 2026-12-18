@@ -2,6 +2,7 @@ package org.geobon.pipeline.metadata
 
 import org.geobon.script.Description.REFERENCES
 import org.geobon.script.Description.REFERENCES_LINK
+import org.geobon.script.Description.REFERENCES_LINK_LEGACY
 import org.geobon.script.Description.REFERENCES_TEXT
 
 data class ReferenceMetadata (
@@ -19,7 +20,7 @@ data class ReferenceMetadata (
                                 referencesFound.add(
                                     ReferenceMetadata(
                                         text,
-                                        author[REFERENCES_LINK]?.toString()
+                                        (author[REFERENCES_LINK] ?: author[REFERENCES_LINK_LEGACY])?.toString()
                                     )
                                 )
                             }

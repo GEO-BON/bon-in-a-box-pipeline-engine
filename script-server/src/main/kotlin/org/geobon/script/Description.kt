@@ -21,6 +21,7 @@ object Description {
     const val REFERENCES = "references"
     const val REFERENCES_TEXT = "text"
     const val REFERENCES_LINK = "link"
+    const val REFERENCES_LINK_LEGACY = "doi" // for backwards compatibility
 
     const val AUTHORS = "author"
     const val REVIEWERS = "reviewer"

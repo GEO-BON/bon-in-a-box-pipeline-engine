@@ -333,7 +333,7 @@ class OpenEOStep: ScriptStep {
                 inputs[id] = input
             }
             if (inputs.containsKey("epsg") && inputs.containsKey("spatial_extent")) {
-                logger.warn("Removed EPSG output since there is already a spatial extent input.")
+                logger.debug("Removed EPSG output since there is already a spatial extent input.")
                 inputs.remove("epsg")
             }
 
